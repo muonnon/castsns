@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>castsns</title>
+  <meta name="description" content="캐릭터의 가상 SNS 계정을 꾸미는 사이트">
+
+  <!--
+    [보안] CSP: 이 페이지가 불러와도 되는 것들의 목록이에요.
+    connect-src가 없어서 이 사이트는 어디로도 데이터를 보낼 수 없어요.
+  -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <strong class="logo">castsns</strong>
+    <span id="save-status" class="save-status" role="status"></span>
+  </header>
+
+  <main class="view editor">
+    <!-- ===== 왼쪽: 입력 ===== -->
+    <section class="panel form">
+      <h1>SNS 작성</h1>
+
+      <div class="field">
+        <label class="field-name" for="account-select">계정 고르기</label>
+        <select id="account-select"></select>
+        <div class="two">
+          <button id="account-new" class="btn-dashed" type="button">새 계정</button>
+          <button id="account-remove" class="btn-link" type="button">계정 삭제</button>
+        </div>
+      </div>
+
+      <hr>
+      <h2>프로필</h2>
+      <div class="field">
+        <span class="field-name">프로필 사진</span>
+        <!-- 파일 입력칸을 투명하게 만들어 버튼 위에 덮어두는 방식이에요 -->
+        <label class="btn file-btn"><span id="avatar-text">내 기기에서 사진 선택</span>
+          <input id="avatar-input" type="file" accept="image/png,image/jpeg,image/webp"></label>
+        <button id="avatar-remove" class="btn-link" type="button" hidden>사진 빼기</button>
+      </div>
+      <label class="field"><span class="field-name">계정 이름</span>
+        <input id="name" type="text" maxlength="40"></label>
+      <label class="field"><span class="field-name">아이디</span>
+        <input id="handle" type="text" maxlength="40" placeholder="@char_snsid" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+      <label class="field"><span class="field-name">소개말</span>
+        <input id="bio" type="text" maxlength="200"></label>
+      <label class="field"><span class="field-name">글 목록 제목</span>
+        <input id="title" class="title-input" type="text" maxlength="30"></label>
+
+      <hr>
+      <h2 id="post-title">새 글</h2>
+      <label class="field"><span class="field-name">시각</span>
+        <input id="post-time" class="time" type="time"></label>
+      <label class="field"><span class="field-name">내용</span>
+        <textarea id="post-text" rows="4" maxlength="2000" placeholder="캐릭터가 쓸 법한 글"></textarea></label>
+      <div class="field">
+        <label class="btn file-btn"><span id="post-image-text">그림 첨부</span>
+          <input id="post-image" type="file" accept="image/png,image/jpeg,image/webp"></label>
+        <button id="post-image-remove" class="btn-link" type="button" hidden>그림 빼기</button>
+      </div>
+      <button id="post-save" class="btn dark" type="button">글 추가</button>
+      <button id="post-cancel" class="btn-link" type="button" hidden>수정 취소</button>
+
+      <hr>
+      <h2 id="comment-title">댓글 달기</h2>
+      <small id="comment-empty">글을 먼저 추가하면 댓글을 달 수 있어요.</small>
+      <div id="comment-form">
+        <label class="field"><span class="field-name">어느 글에</span>
+          <select id="comment-post"></select></label>
+        <label class="field"><span class="field-name">누가</span>
+          <select id="comment-by"></select></label>
+        <!-- 다른 캐릭터를 골랐을 때만 보여요. 한 번 만들면 다음 댓글에도 다시 쓸 수 있어요. -->
+        <div id="friend-box" class="field">
+          <div class="friend">
+            <label class="friend-photo"><span id="friend-photo-view">사진</span>
+              <input id="friend-photo" type="file" accept="image/png,image/jpeg,image/webp" aria-label="댓글 캐릭터 사진"></label>
+            <input id="friend-name" type="text" maxlength="40" placeholder="캐릭터 이름" aria-label="댓글 캐릭터 이름">
+          </div>
+          <button id="friend-remove" class="btn-link" type="button">이 캐릭터 삭제</button>
+        </div>
+        <label class="field"><span class="field-name">멘트</span>
+          <textarea id="comment-text" rows="3" maxlength="500"></textarea></label>
+        <button id="comment-save" class="btn dark" type="button">댓글 추가</button>
+        <button id="comment-cancel" class="btn-link" type="button" hidden>수정 취소</button>
+      </div>
+    </section>
+
+    <!-- ===== 가운데: 미리보기. js/card.js가 만들어 넣어요 ===== -->
+    <section id="preview" class="preview" aria-label="SNS 미리보기"></section>
+
+    <!-- ===== 오른쪽: 저장 ===== -->
+    <aside class="panel save">
+      <h2>저장하기</h2>
+      <button id="save-png" class="btn primary" type="button">이미지로 저장</button>
+      <small>PNG 그림으로</small>
+      <button id="save-html" class="btn" type="button">홈페이지용 파일로 저장</button>
+      <small>내 홈페이지에 바로 올리는 HTML</small>
+      <button id="save-json" class="btn" type="button">작업 파일로 저장</button>
+      <small>이 계정만. castfile에서도 열 수 있지만 댓글은 빠져요</small>
+      <button id="save-backup" class="btn" type="button">전체 백업</button>
+      <small>만든 계정 전부</small>
+      <label class="btn-link file-btn">파일 불러오기
+        <input id="import-input" type="file" accept=".json,application/json"></label>
+      <small>castfile에서 저장한 파일도 불러올 수 있어요</small>
+    </aside>
+  </main>
+
+  <!-- 묻는 창. js/app.js의 ask()가 사용해요 -->
+  <dialog id="ask" aria-labelledby="ask-title">
+    <p id="ask-title"></p>
+    <div class="ask-buttons">
+      <button id="ask-no" class="btn" type="button">취소</button>
+      <button id="ask-yes" class="btn dark" type="button">확인</button>
+    </div>
+  </dialog>
+
+  <!-- 잠깐 떴다 사라지는 알림 -->
+  <div id="toast" class="toast" role="alert" popover="manual"></div>
+
+  <!-- 순서가 중요해요! 아래 파일이 위 파일의 함수를 가져다 써요. -->
+  <script src="js/safe.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/card-style.js"></script>
+  <script src="js/card.js"></script>
+  <script src="js/image.js"></script>
+  <script src="js/files.js"></script>
+  <script src="js/profile.js"></script>
+  <script src="js/posts.js"></script>
+  <script src="js/comments.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

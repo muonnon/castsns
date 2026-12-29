@@ -1,0 +1,133 @@
+/* ==========================================================
+   사이트 화면(메뉴, 입력칸, 버튼)의 디자인
+   ※ SNS 카드 자체의 디자인은 js/card-style.js에 있어요.
+   ========================================================== */
+
+/* 색을 변수로 모아뒀어요. 여기만 바꾸면 전체 색이 바뀌어요. */
+:root {
+  --ink: #26292d;      /* 글자, 진한 버튼 */
+  --muted: #5b6167;    /* 설명 글자 */
+  --bg: #e3e5e7;       /* 바탕 */
+  --panel: #f6f7f7;    /* 왼쪽, 오른쪽 패널 */
+  --line: #d5d8db;     /* 연한 선 */
+  --border: #8b9096;   /* 입력칸 테두리 */
+  --red: #a63232;      /* 포인트 색 */
+}
+
+* { box-sizing: border-box; }
+/* hidden 속성이 붙으면 display 설정이 뭐든 무조건 숨겨요 */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.5 "IBM Plex Sans KR", sans-serif;
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+small { font-size: 13px; color: var(--muted); font-weight: 400; }
+h1 { margin: 0; font-size: 24px; }
+h2 { margin: 0; font-size: 18px; }
+hr { width: 100%; margin: 0; border: 0; border-top: 1px solid #c3c7cb; }
+
+/* 키보드(Tab)로 이동할 때 지금 위치를 보여주는 테두리 */
+:focus-visible, .file-btn:focus-within, .drop:focus-within { outline: 3px solid #4a7fb5; outline-offset: 2px; }
+
+/* ---------- 맨 위 메뉴 ---------- */
+.top {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 28px;
+  min-height: 60px; padding: 8px 28px;
+  background: var(--ink); color: #fff;
+}
+.logo { font-size: 18px; }
+.save-status { margin-left: auto; font-size: 13px; color: var(--line); }
+
+/* ---------- 작성 화면: 왼쪽 입력, 가운데 미리보기, 오른쪽 저장 ---------- */
+.view { flex: 1; }
+.editor { display: grid; grid-template-columns: 330px minmax(0, 1fr) 250px; }
+.panel { padding: 28px; background: var(--panel); display: flex; flex-direction: column; }
+.form { gap: 18px; }
+.save { gap: 12px; }
+.preview { padding: 44px 28px; }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field-name { font-weight: 500; }
+
+input[type="text"], input[type="search"], input[type="time"], textarea, select {
+  width: 100%; min-width: 0; min-height: 44px; padding: 0 12px;
+  border: 1px solid var(--border); border-radius: 6px; background: #fff;
+}
+textarea { padding: 10px 12px; resize: vertical; }
+input.time { width: 150px; }
+/* 항목명을 바꾸는 회색 칸 */
+input[type="text"].label-input { border-style: dashed; background: #eceeef; font-weight: 700; padding: 0 10px; }
+
+/* ---------- 버튼 ---------- */
+.btn {
+  min-height: 46px; padding: 8px 14px; border: 1.5px solid var(--ink); border-radius: 6px;
+  background: #fff; font-weight: 700; text-align: center; text-decoration: none; color: var(--ink);
+  display: flex; align-items: center; justify-content: center;
+}
+.btn:hover { background: #eceeef; }
+.btn.dark { background: var(--ink); color: #fff; }
+.btn.dark:hover { background: #42474d; }
+.btn.primary { background: var(--red); border-color: var(--red); color: #fff; }
+.btn.primary:hover { background: #8a2727; }
+.btn:disabled { opacity: .6; cursor: wait; }
+.btn-dashed { min-height: 44px; border: 1.5px dashed #6b7177; border-radius: 6px; background: transparent; font-weight: 500; }
+.btn-link {
+  min-height: 44px; border: 0; background: transparent; text-decoration: underline;
+  display: flex; align-items: center; justify-content: center;
+}
+.btn-plain { min-height: 44px; padding: 0 14px; border: 0; border-radius: 6px; background: transparent; display: flex; align-items: center; }
+.btn-plain:hover { background: #eceeef; }
+
+/* 파일 선택: 투명한 입력칸을 버튼 전체에 덮어요 */
+.file-btn, .drop { position: relative; cursor: pointer; }
+.file-btn input, .drop input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.drop {
+  min-height: 84px; padding: 12px; border: 1.5px dashed #6b7177; border-radius: 6px; background: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+}
+
+/* ---------- 묻는 창, 알림 ---------- */
+dialog { width: min(360px, calc(100vw - 32px)); padding: 24px; border: 0; border-radius: 10px; color: var(--ink); }
+dialog::backdrop { background: rgb(38 41 45 / 55%); }
+dialog p { margin: 0 0 16px; white-space: pre-line; overflow-wrap: anywhere; }
+.ask-buttons { display: flex; gap: 8px; margin-top: 16px; }
+.ask-buttons .btn { flex: 1; }
+.toast {
+  position: fixed; inset: auto auto 28px 50%; transform: translateX(-50%); margin: 0; border: 0;
+  width: max-content; max-width: calc(100vw - 32px); padding: 12px 20px;
+  border-radius: 6px; background: var(--ink); color: #fff; box-shadow: 0 4px 16px rgb(0 0 0 / 25%); z-index: 10;
+}
+
+/* ---------- castsns에만 있는 부분 ---------- */
+.two { display: flex; gap: 8px; }
+.two > * { flex: 1; min-width: 0; }
+input[type="text"].title-input { border-style: dashed; background: #eceeef; font-weight: 700; }
+#comment-form { display: flex; flex-direction: column; gap: 18px; }
+/* 댓글 다는 캐릭터의 사진과 이름 */
+.friend { display: flex; align-items: center; gap: 12px; }
+.friend-photo { position: relative; flex: none; width: 56px; height: 56px; border: 1.5px dashed #6b7177; border-radius: 8px; background: #fff; overflow: hidden; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+.friend-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.friend-photo input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.friend-photo:focus-within { outline: 3px solid #4a7fb5; outline-offset: 2px; }
+
+/* ---------- 화면이 좁아지면 세로로 쌓아요 ---------- */
+@media (max-width: 1080px) {
+  .editor { grid-template-columns: 310px minmax(0, 1fr); }
+  .save { grid-column: 1 / -1; }
+}
+@media (max-width: 720px) {
+  .top { padding: 8px 16px; }
+  .editor { grid-template-columns: minmax(0, 1fr); }
+  .panel { padding: 24px 16px; }
+  .preview { padding: 28px 12px; }
+  /* 아이폰은 입력칸 글자가 16px보다 작으면 화면을 확대해버려요 */
+  input, textarea, select { font-size: 16px !important; }
+}
