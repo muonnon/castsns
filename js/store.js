@@ -10,7 +10,7 @@
 /* 전체 데이터의 모양
    state = {
      currentId: 지금 꾸미는 계정의 id
-     accounts : [{ id, avatar, name, handle, bio, title, friends, posts, draft, reply }]
+     accounts : [{ id, avatar, name, handle, bio, color, title, friends, posts, draft, reply }]
    }
    friends = 댓글 다는 캐릭터들 [{ id, name, avatar }]
    posts   = 글 [{ id, time, text, image, comments: [{ id, by, text }] }]

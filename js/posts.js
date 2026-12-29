@@ -14,6 +14,7 @@ function renderPostForm() {
   $('#post-text').value = draft.text;
   $('#post-image-text').textContent = draft.image ? '그림 첨부됨 (바꾸기)' : '그림 첨부';
   $('#post-image-remove').hidden = !draft.image;
+  showPhoto('#post-image-view', draft.image);
 }
 
 async function editPost(id) {

@@ -25,6 +25,24 @@ function writerOf(account, by) {
   return { name: (friend && friend.name.trim()) || '이름 없는 캐릭터', avatar: friend ? friend.avatar : '' };
 }
 
+/* 배경색 위에서 더 잘 보이는 글자색(흰색 또는 진한 회색)을 골라요.
+   색마다 "밝기"를 0~1로 계산하고, 두 밝기의 차이가 큰 쪽을 써요. (웹 접근성 표준 계산법) */
+function brightness(color) {
+  // '#4a5057' → [4a, 50, 57] → 0~1 숫자 세 개 (빨강, 초록, 파랑)
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const v = parseInt(color.slice(i, i + 2), 16) / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b; // 눈은 초록을 제일 밝게 느껴서 비중이 달라요
+}
+function textColorOn(background) {
+  const DARK = '#26292d';
+  const base = brightness(background);
+  const withWhite = 1.05 / (base + 0.05);
+  const withDark = (base + 0.05) / (brightness(DARK) + 0.05);
+  return withWhite >= withDark ? '#ffffff' : DARK;
+}
+
 // 사진이 있으면 <img>, 없으면 회색 빈칸
 function photoBox(src, className, alt) {
   return src ? el('img', { class: className, src, alt }) : el('div', { class: className });
@@ -62,13 +80,18 @@ function snsCard(account, tools = null) {
 
   const handle = handleOf(account);
   const posts = sortedPosts(account).map(postRow);
+  const profile = el('div', { class: 'cc-profile' },
+    photoBox(account.avatar, 'cc-avatar', '프로필 사진'),
+    el('div', {},
+      el('div', { class: 'cc-profile-name' }, nameOf(account)),
+      handle ? el('div', {}, handle) : null,
+      account.bio ? el('div', {}, account.bio) : null));
+  // 직접 고른 색. 계정마다 달라서 CSS 파일이 아니라 여기서 넣어요
+  profile.style.backgroundColor = account.color;
+  profile.style.color = textColorOn(account.color);
+
   return el('article', { class: 'cc-card cc-sns' },
-    el('div', { class: 'cc-profile' },
-      photoBox(account.avatar, 'cc-avatar', '프로필 사진'),
-      el('div', {},
-        el('div', { class: 'cc-profile-name' }, nameOf(account)),
-        handle ? el('div', {}, handle) : null,
-        account.bio ? el('div', {}, account.bio) : null)),
+    profile,
     el('div', { class: 'cc-posts' },
       el('div', { class: 'cc-posts-title' }, account.title),
       ...posts,

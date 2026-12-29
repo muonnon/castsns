@@ -3,6 +3,12 @@
    흐름: 입력칸에 글을 씀 → state(데이터)를 바꿈 → 미리보기를 다시 그림 → 자동 저장
    ========================================================== */
 
+// 사진 미리보기 칸. 사진이 없으면 칸을 숨겨요. (posts.js에서도 써요)
+function showPhoto(selector, src) {
+  $(selector).hidden = !src;
+  $(selector).replaceChildren(...(src ? [el('img', { src, alt: '첨부한 사진 미리보기' })] : []));
+}
+
 // 입력칸 id와 데이터 이름이 같아서 배열 하나로 처리해요
 const PROFILE_FIELDS = ['name', 'handle', 'bio', 'title'];
 
@@ -16,6 +22,9 @@ function renderProfile() {
   PROFILE_FIELDS.forEach((key) => { $('#' + key).value = account[key]; });
   $('#avatar-text').textContent = account.avatar ? '사진 바꾸기' : '내 기기에서 사진 선택';
   $('#avatar-remove').hidden = !account.avatar;
+  showPhoto('#avatar-view', account.avatar);
+  $('#color').value = account.color;
+  $('#color-reset').hidden = account.color === DEFAULT_COLOR;
   renderAccountSelect();
 }
 
@@ -51,6 +60,14 @@ function setupProfile() {
       scheduleSave();
     });
   });
+  // 색을 고르는 동안에도 미리보기에 바로 보여요
+  $('#color').addEventListener('input', (event) => {
+    current().color = cleanColor(event.target.value);
+    $('#color-reset').hidden = current().color === DEFAULT_COLOR;
+    renderPreview();
+    scheduleSave();
+  });
+  $('#color-reset').addEventListener('click', () => { current().color = DEFAULT_COLOR; changed(); });
   onFile('#avatar-input', async (file, account) => {
     account.avatar = await shrinkImage(file, 400);
     changed();

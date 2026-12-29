@@ -160,15 +160,16 @@ async function snsPng(sns) {
   const content = new Painter();
   // 프로필 글 높이를 먼저 재고, 사진(88)과 나란히 가운데로 맞춰요
   const measure = new Painter();
+  const color = textColorOn(sns.color);
   const drawProfile = (painter, top) => {
-    let h = painter.text(name, 136, top, { size: 22, weight: 700, color: '#fff', width: 396 });
-    if (handle) h += painter.text(handle, 136, top + h, { color: '#fff', width: 396 });
-    if (sns.bio) h += painter.text(sns.bio, 136, top + h, { color: '#fff', width: 396 });
+    let h = painter.text(name, 136, top, { size: 22, weight: 700, color, width: 396 });
+    if (handle) h += painter.text(handle, 136, top + h, { color, width: 396 });
+    if (sns.bio) h += painter.text(sns.bio, 136, top + h, { color, width: 396 });
     return h;
   };
   const textH = drawProfile(measure, 0);
   const profileH = Math.max(88, textH) + 52;
-  content.rect(0, 0, 560, profileH, '#4a5057', [10, 10, 0, 0]);
+  content.rect(0, 0, 560, profileH, sns.color, [10, 10, 0, 0]);
   if (sns.avatar) content.image(await loadImage(sns.avatar), 28, (profileH - 88) / 2, 88, 88, 10);
   else content.rect(28, (profileH - 88) / 2, 88, 88, '#d5d8db', 10);
   drawProfile(content, (profileH - textH) / 2);

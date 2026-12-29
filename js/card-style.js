@@ -12,7 +12,7 @@ const CARD_CSS = `
 .cc-card { font: 15px/1.5 "IBM Plex Sans KR", sans-serif; color: #26292d; margin: 0 auto; overflow-wrap: anywhere; }
 .cc-card button { font: inherit; color: inherit; cursor: pointer; }
 
-.cc-small { flex: none; }
+.cc-small { font-size: 13px; color: #5b6167; }
 
 /* ----- SNS: 시간순 기록지 ----- */
 .cc-sns { max-width: 560px; background: #fff; border-radius: 10px; overflow: hidden; }

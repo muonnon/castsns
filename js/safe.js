@@ -54,6 +54,12 @@ function cleanTime(value) {
   return /^([01]\d|2[0-3]):[0-5]\d$/.test(value) ? value : '12:00';
 }
 
+// 색은 #4a5057처럼 # 뒤에 숫자와 a~f 6글자인 것만 받아요. 아니면 기본색.
+const DEFAULT_COLOR = '#4a5057';
+function cleanColor(value) {
+  return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : DEFAULT_COLOR;
+}
+
 /** 계정 하나를 검사해요. castfile에서 저장한 SNS도 모양이 같아서 그대로 읽을 수 있어요. */
 function cleanAccount(raw) {
   const data = raw && typeof raw === 'object' ? raw : {};
@@ -81,6 +87,7 @@ function cleanAccount(raw) {
     name: cleanText(data.name, 40),
     handle: cleanText(data.handle, 40),
     bio: cleanText(data.bio, 200),
+    color: cleanColor(data.color),
     title: cleanText(data.title, 30, '오늘의 기록'),
     posts,
     friends,

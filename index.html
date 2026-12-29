@@ -40,6 +40,8 @@
       <h2>프로필</h2>
       <div class="field">
         <span class="field-name">프로필 사진</span>
+        <!-- 고른 사진 미리보기. 사진이 있을 때만 보여요 -->
+        <div id="avatar-view" class="photo-view square" hidden></div>
         <!-- 파일 입력칸을 투명하게 만들어 버튼 위에 덮어두는 방식이에요 -->
         <label class="btn file-btn"><span id="avatar-text">내 기기에서 사진 선택</span>
           <input id="avatar-input" type="file" accept="image/png,image/jpeg,image/webp"></label>
@@ -51,6 +53,13 @@
         <input id="handle" type="text" maxlength="40" placeholder="@char_snsid" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
       <label class="field"><span class="field-name">소개말</span>
         <input id="bio" type="text" maxlength="200"></label>
+      <div class="field">
+        <label class="field-name" for="color">프로필 배경색</label>
+        <div class="two">
+          <input id="color" type="color">
+          <button id="color-reset" class="btn-link" type="button">기본색으로</button>
+        </div>
+      </div>
       <label class="field"><span class="field-name">글 목록 제목</span>
         <input id="title" class="title-input" type="text" maxlength="30"></label>
 
@@ -61,6 +70,7 @@
       <label class="field"><span class="field-name">내용</span>
         <textarea id="post-text" rows="4" maxlength="2000" placeholder="캐릭터가 쓸 법한 글"></textarea></label>
       <div class="field">
+        <div id="post-image-view" class="photo-view" hidden></div>
         <label class="btn file-btn"><span id="post-image-text">그림 첨부</span>
           <input id="post-image" type="file" accept="image/png,image/jpeg,image/webp"></label>
         <button id="post-image-remove" class="btn-link" type="button" hidden>그림 빼기</button>
