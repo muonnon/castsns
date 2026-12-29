@@ -2,8 +2,6 @@
 
 캐릭터의 가상 SNS 계정을 꾸미는 사이트. 글을 쓰고, 다른 캐릭터가 단 것처럼 댓글을 꾸밀 수 있습니다. HTML, CSS, JavaScript만 사용하고 서버가 없습니다.
 
-캐릭터 차트까지 만들고 싶다면 [castfile](https://github.com/muonnon/castfile)을 사용하세요.
-
 ## 열어보기
 
 `index.html`을 더블클릭하면 바로 열립니다.

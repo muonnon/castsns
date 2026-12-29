@@ -60,7 +60,7 @@ function cleanColor(value) {
   return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : DEFAULT_COLOR;
 }
 
-/** 계정 하나를 검사해요. castfile에서 저장한 SNS도 모양이 같아서 그대로 읽을 수 있어요. */
+/** 계정 하나를 검사해요. */
 function cleanAccount(raw) {
   const data = raw && typeof raw === 'object' ? raw : {};
   const friends = cleanList(data.friends, 100).map((f) => ({

@@ -16,24 +16,16 @@ function saveJson(data, fileName) {
   download(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), fileName + '.json');
 }
 
-// 계정 하나. castfile의 SNS 파일과 같은 모양이라 castfile에서도 열려요. (댓글은 castfile이 몰라서 빠져요)
+// 계정 하나
 function saveAccountFile(account) {
   // cleanAccount를 거치면 쓰다 만 글(draft, reply)은 빠지고 필요한 것만 남아요
-  saveJson({ app: 'castfile', version: 1, type: 'sns', sns: cleanAccount(account) }, 'castsns_' + safeFileName(nameOf(account)));
+  saveJson({ app: 'castsns', version: 1, type: 'account', account: cleanAccount(account) }, 'castsns_' + safeFileName(nameOf(account)));
 }
 
 // 계정 전부
 function saveBackup() {
   const day = new Date().toLocaleDateString('sv-SE'); // 스웨덴 표기가 2026-12-29 모양이라서 써요
   saveJson({ app: 'castsns', version: 1, type: 'backup', accounts: state.accounts.map(cleanAccount) }, 'castsns_backup_' + day);
-}
-
-// castfile의 캐릭터 → 계정. 이름과 아이디가 차트 쪽에 있을 수 있어서 거기서 채워요.
-function fromCastfileCharacter(character) {
-  const sns = character.sns && typeof character.sns === 'object' ? character.sns : {};
-  const chart = character.chart && typeof character.chart === 'object' ? character.chart : {};
-  const firstRow = cleanList(chart.rows, 1)[0] || {};
-  return { ...sns, name: cleanText(sns.name, 40) || cleanText(firstRow.value, 40), handle: cleanText(chart.snsId, 40) };
 }
 
 /**
@@ -46,14 +38,13 @@ async function importFile(file) {
   try { data = JSON.parse(await file.text()); } catch (error) { /* 아래에서 처리 */ }
 
   let list = null;
-  if (data && ['castfile', 'charchart'].includes(data.app)) {
-    if (data.type === 'sns') list = [data.sns];
-    else if (data.type === 'character') list = [fromCastfileCharacter(data)];
-    else if (data.type === 'backup' || data.type === 'page') list = cleanList(data.characters, 300).map(fromCastfileCharacter);
-  } else if (data && data.app === 'castsns' && data.type === 'backup') {
-    list = cleanList(data.accounts, 300);
+  if (data && data.app === 'castsns') {
+    if (data.type === 'account') list = cleanList([data.account], 1);
+    else if (data.type === 'backup') list = cleanList(data.accounts, 300);
+  } else if (data && data.type === 'sns' && data.sns && Array.isArray(data.sns.friends)) {
+    list = [data.sns]; // castsns 첫 버전에서 저장한 작업 파일. 모양이 조금 달라서 따로 받아줘요
   }
-  if (!list || list.length === 0) throw new Error('castsns나 castfile에서 저장한 작업 파일(.json)이 아니에요.');
+  if (!list || list.length === 0) throw new Error('castsns에서 저장한 작업 파일(.json)이 아니에요.');
 
   const added = list.map((raw) => makeAccount(raw));
   state.accounts.push(...added);
